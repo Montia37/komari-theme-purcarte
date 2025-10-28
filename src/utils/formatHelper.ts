@@ -60,7 +60,7 @@ export const formatPrice = (
   currency: string,
   billingCycle: number
 ) => {
-  if (price === -1) return "免费";
+  if (price === -1) return "Free";
   if (price === 0) return "";
   if (!currency || !billingCycle) return "N/A";
 
