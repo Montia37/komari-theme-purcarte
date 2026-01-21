@@ -200,7 +200,13 @@ const PingChart = memo(({ node, hours }: PingChartProps) => {
 
   const sortedTasks = useMemo(() => {
     if (!pingHistory?.tasks) return [];
-    return [...pingHistory.tasks].sort((a, b) => a.id - b.id);
+    return [...pingHistory.tasks].sort(
+      (a, b) => {
+        const aKey = a.name ?? String(a.id ?? 0);
+        const bKey = b.name ?? String(b.id ?? 0);
+        return aKey.localeCompare(bKey, undefined,
+          { sensitivity: "base", numeric: true });
+      });
   }, [pingHistory?.tasks]);
 
   const breakPoints = useMemo(() => {
