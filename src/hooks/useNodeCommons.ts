@@ -177,19 +177,35 @@ export const useNodeCommons = (node: NodeData & { stats?: any }) => {
         )
       : null;
 
-  let daysLeftTag = null;
+  // 到期进度条状态:
+  // - none: 未设置到期时间(expired_at 为空或无效),不渲染进度条
+  // - expired: 已过期(daysLeft < 0)
+  // - longTerm: 长期(daysLeft > 36500)
+  // - normal: 正常计费周期内
+  type DaysLeftStatus = "none" | "expired" | "longTerm" | "normal";
+  let daysLeftStatus: DaysLeftStatus = "none";
+  // 剩余比例(0~100):满额度 = 一个计费周期(node.billing_cycle 天)。
+  // 所有卡片的进度条外框等宽,仅此填充比例不同。
+  let daysLeftPercentage = 0;
+  let daysLeftText: string | null = null;
+
   if (daysLeft !== null) {
-    const daysLeftText = t("node.daysLeft", { daysLeft: daysLeft });
     if (daysLeft < 0) {
-      daysLeftTag = `${t("node.expired")}<red>`;
-    } else if (daysLeft <= 7) {
-      daysLeftTag = `${daysLeftText}<red>`;
-    } else if (daysLeft <= 15) {
-      daysLeftTag = `${daysLeftText}<orange>`;
-    } else if (daysLeft < 36500) {
-      daysLeftTag = `${daysLeftText}<green>`;
+      daysLeftStatus = "expired";
+      daysLeftPercentage = 0;
+      daysLeftText = t("node.expired");
+    } else if (daysLeft > 36500) {
+      daysLeftStatus = "longTerm";
+      daysLeftPercentage = 100;
+      daysLeftText = t("node.longTerm");
     } else {
-      daysLeftTag = `${t("node.longTerm")}<green>`;
+      daysLeftStatus = "normal";
+      daysLeftText = t("node.daysLeft", { daysLeft: daysLeft });
+      // billing_cycle 单位为天;若缺失或 <=0(终身/未设置周期),
+      // 回退到 30 天为基准,避免除零并给出合理的相对刻度。
+      const cycle =
+        node.billing_cycle && node.billing_cycle > 0 ? node.billing_cycle : 30;
+      daysLeftPercentage = Math.max(0, Math.min(100, (daysLeft / cycle) * 100));
     }
   }
 
@@ -206,7 +222,6 @@ export const useNodeCommons = (node: NodeData & { stats?: any }) => {
 
   const tagList = [
     ...(price ? [price] : []),
-    ...(daysLeftTag ? [daysLeftTag] : []),
     ...(typeof node.tags === "string"
       ? node.tags
           .split(";")
@@ -253,5 +268,8 @@ export const useNodeCommons = (node: NodeData & { stats?: any }) => {
     load,
     expired_at,
     trafficPercentage,
+    daysLeftStatus,
+    daysLeftPercentage,
+    daysLeftText,
   };
 };

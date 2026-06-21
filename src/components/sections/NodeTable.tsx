@@ -12,6 +12,7 @@ import { Tag } from "../ui/tag";
 import { useNodeCommons } from "@/hooks/useNodeCommons";
 import { CircleProgress } from "../ui/progress-circle";
 import { ProgressBar } from "../ui/progress-bar";
+import { DaysLeftBar } from "../ui/days-left-bar";
 import { useState, useEffect } from "react";
 import Instance from "@/pages/instance/Instance";
 import PingChart from "@/pages/instance/PingChart";
@@ -99,6 +100,9 @@ const NodeTableRow = ({
     load,
     expired_at,
     trafficPercentage,
+    daysLeftStatus,
+    daysLeftPercentage,
+    daysLeftText,
   } = useNodeCommons(node);
   const gridCols = enableSwap ? "grid-cols-9" : "grid-cols-8";
   const { pingChartTimeInPreview, enableInstanceDetail, enablePingChart } =
@@ -130,10 +134,23 @@ const NodeTableRow = ({
               <div className="text-base font-bold">{node.name}</div>
             </Link>
             <Tag className="text-xs" tags={tagList} />
+            {daysLeftStatus !== "none" && (
+              <div
+                className="text-xs"
+                onClick={(e) => e.stopPropagation()}>
+                <DaysLeftBar
+                  status={daysLeftStatus}
+                  percentage={daysLeftPercentage}
+                  text={daysLeftText}
+                />
+              </div>
+            )}
             <div className="flex text-xs">
               <span>
                 {isOnline && stats
-                  ? `${expired_at} | ${formatUptime(stats.uptime)}`
+                  ? daysLeftStatus !== "none"
+                    ? formatUptime(stats.uptime)
+                    : `${expired_at} | ${formatUptime(stats.uptime)}`
                   : t("node.offline")}
               </span>
             </div>
