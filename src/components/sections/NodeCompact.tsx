@@ -146,7 +146,11 @@ export const NodeCompact = ({ node, onShowDetails }: NodeCompactProps) => {
           <span className="col-span-1 pr-2">
             {daysLeftStatus !== "none" ? (
               <DaysLeftBar
-                label={t("node.expiredAt")}
+                label={
+                  daysLeftStatus === "normal"
+                    ? `${t("node.expiredAt")} ${expired_at}`
+                    : t("node.expiredAt")
+                }
                 status={daysLeftStatus}
                 percentage={daysLeftPercentage}
                 text={daysLeftText}

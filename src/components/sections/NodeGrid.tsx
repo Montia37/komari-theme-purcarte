@@ -311,7 +311,11 @@ export const NodeGrid = ({
           <div className="flex flex-col justify-start w-full">
             {daysLeftStatus !== "none" ? (
               <DaysLeftBar
-                label={t("node.expiredAt")}
+                label={
+                  daysLeftStatus === "normal"
+                    ? `${t("node.expiredAt")} ${expired_at}`
+                    : t("node.expiredAt")
+                }
                 status={daysLeftStatus}
                 percentage={daysLeftPercentage}
                 text={daysLeftText}

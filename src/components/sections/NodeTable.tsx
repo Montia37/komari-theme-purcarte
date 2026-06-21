@@ -139,6 +139,11 @@ const NodeTableRow = ({
                 className="text-xs"
                 onClick={(e) => e.stopPropagation()}>
                 <DaysLeftBar
+                  label={
+                    daysLeftStatus === "normal"
+                      ? `${t("node.expiredAt")} ${expired_at}`
+                      : t("node.expiredAt")
+                  }
                   status={daysLeftStatus}
                   percentage={daysLeftPercentage}
                   text={daysLeftText}
