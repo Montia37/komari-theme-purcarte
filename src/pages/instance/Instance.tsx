@@ -37,6 +37,15 @@ const Instance = memo(({ node }: InstanceProps) => {
   const { stats, isOnline, trafficPercentage } = useNodeCommons(nodeWithStats);
   const { t } = useLocale();
 
+  const lastUpdatedValue = useMemo(() => {
+    if (!stats?.time) return t("node.notAvailable");
+
+    const time = new Date(stats.time);
+    if (Number.isNaN(time.getTime())) return t("node.notAvailable");
+
+    return time.toLocaleString();
+  }, [stats?.time, t]);
+
   const swapValue = useMemo(() => {
     if (node.swap_total === 0) return t("node.off");
     if (stats && isOnline) {
@@ -146,11 +155,7 @@ const Instance = memo(({ node }: InstanceProps) => {
         />
         <InfoItem
           label={t("instancePage.lastUpdated")}
-          value={
-            stats && isOnline
-              ? new Date(stats.time).toLocaleString()
-              : t("node.notAvailable")
-          }
+          value={lastUpdatedValue}
         />
       </CardContent>
     </Card>
