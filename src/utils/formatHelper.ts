@@ -111,3 +111,12 @@ export const getProgressBarClass = (percentage: number) => {
   if (percentage > 50) return "bg-yellow-400";
   return "bg-green-500";
 };
+
+// 到期进度条专用配色:与使用率配色方向相反。
+// 剩余比例越高越安全(绿),越低越醒目(红)。
+// >60% 绿 / 30%~60% 黄 / <=30% 红。
+export const getDaysLeftBarClass = (percentage: number) => {
+  if (percentage > 60) return "bg-green-500";
+  if (percentage > 30) return "bg-yellow-400";
+  return "bg-red-600";
+};

@@ -12,6 +12,7 @@ import Flag from "./Flag";
 import { Tag } from "../ui/tag";
 import { useNodeCommons } from "@/hooks/useNodeCommons";
 import { ProgressBar } from "../ui/progress-bar";
+import { DaysLeftBar } from "../ui/days-left-bar";
 import { CircleProgress } from "../ui/progress-circle";
 import { useAppConfig } from "@/config";
 import { useLocale } from "@/config/hooks";
@@ -67,6 +68,9 @@ export const NodeGrid = ({
     load,
     expired_at,
     trafficPercentage,
+    daysLeftStatus,
+    daysLeftPercentage,
+    daysLeftText,
   } = useNodeCommons(node);
   const { isShowHWBarInCard, isShowValueUnderProgressBar } = useAppConfig();
   const { t } = useLocale();
@@ -303,12 +307,27 @@ export const NodeGrid = ({
           <span>{t("node.load")}</span>
           <span>{load}</span>
         </div>
-        <div className="flex justify-between text-xs">
-          <div className="flex justify-start w-full">
-            <span className="mr-1">{t("node.expiredAt")}</span>
-            <span>{expired_at}</span>
+        <div className="flex justify-between text-xs items-center">
+          <div className="flex flex-col justify-start w-full">
+            {daysLeftStatus !== "none" ? (
+              <DaysLeftBar
+                label={
+                  daysLeftStatus === "normal"
+                    ? `${t("node.expiredAt")} ${expired_at}`
+                    : t("node.expiredAt")
+                }
+                status={daysLeftStatus}
+                percentage={daysLeftPercentage}
+                text={daysLeftText}
+              />
+            ) : (
+              <div className="flex justify-start">
+                <span className="mr-1">{t("node.expiredAt")}</span>
+                <span>{expired_at}</span>
+              </div>
+            )}
           </div>
-          <div className="border-l border-(--accent-4)/50 mx-2"></div>
+          <div className="border-l border-(--accent-4)/50 mx-2 self-stretch"></div>
           <div className="flex justify-end w-full">
             <span>
               {isOnline && stats ? (

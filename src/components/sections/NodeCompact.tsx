@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Flag from "./Flag";
 import { Tag } from "../ui/tag";
+import { DaysLeftBar } from "../ui/days-left-bar";
 import { useNodeCommons } from "@/hooks/useNodeCommons";
 import { useLocale } from "@/config/hooks";
 import { NodeDisplayContainer } from "./NodeDisplay";
@@ -50,6 +51,9 @@ export const NodeCompact = ({ node, onShowDetails }: NodeCompactProps) => {
     diskUsage,
     load,
     expired_at,
+    daysLeftStatus,
+    daysLeftPercentage,
+    daysLeftText,
   } = useNodeCommons(node);
   const { t } = useLocale();
 
@@ -138,10 +142,25 @@ export const NodeCompact = ({ node, onShowDetails }: NodeCompactProps) => {
             </div>
           </div>
         </div>
-        <div className="flex grid grid-cols-2">
-          <span className="col-span-1">
-            <span className="mr-1">{t("node.expiredAt")}</span>
-            <span>{expired_at}</span>
+        <div className="flex grid grid-cols-2 items-center">
+          <span className="col-span-1 pr-2">
+            {daysLeftStatus !== "none" ? (
+              <DaysLeftBar
+                label={
+                  daysLeftStatus === "normal"
+                    ? `${t("node.expiredAt")} ${expired_at}`
+                    : t("node.expiredAt")
+                }
+                status={daysLeftStatus}
+                percentage={daysLeftPercentage}
+                text={daysLeftText}
+              />
+            ) : (
+              <>
+                <span className="mr-1">{t("node.expiredAt")}</span>
+                <span>{expired_at}</span>
+              </>
+            )}
           </span>
           <span className="col-span-1">
             {isOnline && stats ? (
